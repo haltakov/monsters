@@ -1,3 +1,4 @@
+import { runtimeConfig } from "../config/runtime";
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from 'pg';
 import { WORLD_LOCK_NAMESPACE } from '../config/app-config';
@@ -43,7 +44,7 @@ export class WorldLockService {
     this.lostHandler?.();
   }
 
-  async acquire(slug: string, connectionString = process.env.DATABASE_URL) {
+  async acquire(slug: string, connectionString = runtimeConfig.DATABASE_URL) {
     if (this.owned) return true;
     if (!connectionString) throw new Error('DATABASE_URL is required');
 

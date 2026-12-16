@@ -1,3 +1,4 @@
+import { runtimeConfig } from "../config/runtime";
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
@@ -28,14 +29,14 @@ type BetterAuthInstance = {
 const EPHEMERAL_AUTH_SECRET = randomBytes(32).toString('base64url');
 
 function authSecret(signInEnabled: boolean) {
-  const configured = process.env.BETTER_AUTH_SECRET?.trim();
+  const configured = runtimeConfig.BETTER_AUTH_SECRET?.trim();
   if (configured) return configured;
-  if (process.env.NODE_ENV === 'production' && signInEnabled) {
+  if (runtimeConfig.NODE_ENV === 'production' && signInEnabled) {
     throw new Error(
       'BETTER_AUTH_SECRET is required when account sign-in is enabled in production',
     );
   }
-  return process.env.NODE_ENV === 'production'
+  return runtimeConfig.NODE_ENV === 'production'
     ? EPHEMERAL_AUTH_SECRET
     : 'monsters-local-development-secret-change-before-production';
 }
@@ -49,10 +50,10 @@ export class AuthService {
   get configuration() {
     return {
       google: Boolean(
-        process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+        runtimeConfig.GOOGLE_CLIENT_ID && runtimeConfig.GOOGLE_CLIENT_SECRET,
       ),
       magicLink: Boolean(
-        process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL,
+        runtimeConfig.RESEND_API_KEY && runtimeConfig.RESEND_FROM_EMAIL,
       ),
     };
   }
@@ -71,13 +72,13 @@ export class AuthService {
         import('resend'),
       ]);
 
-    const resend = process.env.RESEND_API_KEY
-      ? new Resend(process.env.RESEND_API_KEY)
+    const resend = runtimeConfig.RESEND_API_KEY
+      ? new Resend(runtimeConfig.RESEND_API_KEY)
       : null;
     const googleEnabled = this.configuration.google;
-    const cookieDomain = process.env.AUTH_COOKIE_DOMAIN?.trim();
+    const cookieDomain = runtimeConfig.AUTH_COOKIE_DOMAIN?.trim();
     const baseURL =
-      process.env.BETTER_AUTH_URL?.trim() ?? 'http://localhost:3101';
+      runtimeConfig.BETTER_AUTH_URL?.trim() ?? 'http://localhost:3101';
 
     return betterAuth({
       appName: 'MonstersDNA',
@@ -94,8 +95,8 @@ export class AuthService {
       socialProviders: googleEnabled
         ? {
             google: {
-              clientId: process.env.GOOGLE_CLIENT_ID!,
-              clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+              clientId: runtimeConfig.GOOGLE_CLIENT_ID!,
+              clientSecret: runtimeConfig.GOOGLE_CLIENT_SECRET!,
             },
           }
         : undefined,
@@ -122,7 +123,7 @@ export class AuthService {
           expiresIn: 15 * 60,
           storeToken: 'hashed',
           async sendMagicLink({ email, url }) {
-            const from = process.env.RESEND_FROM_EMAIL;
+            const from = runtimeConfig.RESEND_FROM_EMAIL;
             if (!resend || !from) {
               throw new ServiceUnavailableException(
                 'Magic-link email is not configured yet',

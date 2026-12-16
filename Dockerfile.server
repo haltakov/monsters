@@ -42,6 +42,7 @@ COPY --from=builder --chown=65532:65532 /opt/monsters-api ./
 
 COPY --from=builder /runtime-libs/ /usr/lib/
 COPY apps/api/start-production.cjs ./start-production.cjs
+COPY apps/api/src/config/startup.cjs ./startup.cjs
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=5 CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3000/api/health',{redirect:'manual'}).then(r=>process.exit(r.status>=200&&r.status<400?0:1),()=>process.exit(1))"]
 CMD ["start-production.cjs"]

@@ -1,9 +1,11 @@
 import 'dotenv/config';
+import { runtimeConfig } from "../config/runtime";
+
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = runtimeConfig.DATABASE_URL;
 
 if (!connectionString) {
   throw new Error('DATABASE_URL is required. Copy .env.example to .env.');

@@ -1,5 +1,7 @@
 "use client";
 
+import hosted from "../lib/net/hosted.json";
+
 import PlausibleProvider, { usePlausible } from "next-plausible";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -53,7 +55,7 @@ export function Analytics() {
   const enabled =
     process.env.NODE_ENV === "production" &&
     /^pa-[A-Za-z0-9_-]+$/.test(
-      process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID ?? "",
+      hosted.analytics,
     );
 
   if (!enabled) return null;
