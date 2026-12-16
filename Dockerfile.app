@@ -3,16 +3,6 @@ FROM node:26.12.1-alpine AS builder
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-# The static export inlines the API origin at build time.
-ARG NEXT_PUBLIC_API_URL="https://api.monstersdna.com"
-ENV NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL"
-ARG NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID=""
-ENV NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID="$NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID"
-
-# Fail before installing/building instead of shipping a healthy-looking site
-# with tracking disabled and a /js/script.js endpoint that always returns 503.
-RUN node -e 'if (!/^pa-[A-Za-z0-9_-]+$/.test(process.env.NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID || "")) { console.error("Set NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID as a Coolify build variable (pa-… from the MonstersDNA Plausible installation snippet)."); process.exit(1); }'
-
 RUN npm install --global corepack@0.36.0 && corepack enable && corepack prepare pnpm@11.18.0 --activate
 
 WORKDIR /workspace
@@ -28,6 +18,7 @@ COPY packages/game-core packages/game-core
 COPY apps/web apps/web
 COPY deploy/check-analytics.mjs deploy/check-analytics.mjs
 
+RUN node -e 'const id=require("./apps/web/src/lib/net/hosted.json").analytics; if (!/^pa-[A-Za-z0-9_-]+$/.test(id)) process.exit(1); require("fs").writeFileSync("/analytics-id", id)'
 RUN pnpm --filter @monsters/game-core build \
   && pnpm --filter @monsters/web build
 
@@ -37,9 +28,9 @@ FROM debian:trixie-slim AS nginx
 RUN apt-get update && apt-get install -y --no-install-recommends nginx gettext-base \
  && mkdir -p /runtime/lib \
  && ldd /usr/sbin/nginx | awk '$2 == "=>" && $3 ~ /^\// && $1 !~ /^(libc|libm|libpthread|libdl)\.so/ {print $3}' | xargs cp -L -t /runtime/lib/
-ARG NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID
+COPY --from=builder /analytics-id /analytics-id
 COPY deploy/nginx.conf.template /site.template
-RUN PLAUSIBLE_SCRIPT_ID="$NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID" envsubst '$PLAUSIBLE_SCRIPT_ID' < /site.template > /site.conf
+RUN PLAUSIBLE_SCRIPT_ID="$(cat /analytics-id)" envsubst '$PLAUSIBLE_SCRIPT_ID' < /site.template > /site.conf
 FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
 COPY --from=nginx /usr/sbin/nginx /usr/sbin/nginx
 COPY --from=nginx /runtime/lib/ /usr/lib/

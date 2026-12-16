@@ -1,3 +1,4 @@
+import { runtimeConfig } from "./config/runtime";
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -34,7 +35,7 @@ async function bootstrap() {
   // the advisory lock when Coolify stops the container.
   app.enableShutdownHooks();
 
-  const port = process.env.PORT ?? 3101;
+  const port = runtimeConfig.PORT ?? 3101;
   await app.listen(port);
   console.log(`MonstersDNA API ready at http://localhost:${port}/api`);
 }

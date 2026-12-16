@@ -1,3 +1,4 @@
+import { runtimeConfig } from "./runtime";
 /** Stable key of the single permanent public world. */
 export const PUBLIC_WORLD_SLUG = 'public';
 export const PUBLIC_WORLD_NAME = 'Monster Island';
@@ -17,7 +18,7 @@ export const LOCK_RETRY_MAX_MS = 30_000;
 export const WORLD_LOCK_NAMESPACE = 0x4d4f4e;
 
 export function getWebOrigins(): string[] {
-  const configured = (process.env.WEB_ORIGIN ?? '')
+  const configured = (runtimeConfig.WEB_ORIGIN ?? '')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -30,7 +31,7 @@ export function getWebOrigins(): string[] {
  * is ten; the load-test harness raises it to validate the 100-monster target.
  */
 export function getSeedPopulation() {
-  const configured = Number(process.env.WORLD_SEED_POPULATION);
+  const configured = Number(runtimeConfig.WORLD_SEED_POPULATION);
   return Number.isFinite(configured) && configured > 0
     ? Math.floor(configured)
     : undefined;
@@ -41,12 +42,12 @@ export function getSeedPopulation() {
  * low in production; the load-test harness raises it.
  */
 export function getGuestBootstrapLimit() {
-  const configured = Number(process.env.GUEST_BOOTSTRAP_LIMIT);
+  const configured = Number(runtimeConfig.GUEST_BOOTSTRAP_LIMIT);
   return Number.isFinite(configured) && configured > 0
     ? Math.floor(configured)
     : 10;
 }
 
 export function isWorldRunnerDisabled() {
-  return process.env.WORLD_RUNNER_ENABLED === 'false';
+  return runtimeConfig.WORLD_RUNNER_ENABLED === 'false';
 }
