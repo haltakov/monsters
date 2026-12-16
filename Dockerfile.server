@@ -28,20 +28,20 @@ RUN pnpm --filter @monsters/game-core build \
   && pnpm --filter @monsters/api build \
   && pnpm --filter @monsters/api deploy --prod --legacy /opt/monsters-api
 
-FROM base AS runner
+RUN mkdir /runtime-libs && cp /usr/lib/*-linux-gnu/libssl.so.3 /usr/lib/*-linux-gnu/libcrypto.so.3 /runtime-libs/
+WORKDIR /opt/monsters-api
+RUN node -e "require(require.resolve('@prisma/engines/scripts/postinstall.js', { paths: [require.resolve('prisma/build/index.js')] }))"
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
 
 ENV NODE_ENV="production"
 ENV PORT="3000"
 
 WORKDIR /app
 
-COPY --from=builder --chown=node:node /opt/monsters-api ./
+COPY --from=builder --chown=65532:65532 /opt/monsters-api ./
 
-USER node
-
+COPY --from=builder /runtime-libs/ /usr/lib/
+COPY apps/api/start-production.cjs ./start-production.cjs
 EXPOSE 3000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then((response) => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"
-
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/src/main"]
+HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=5 CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3000/api/health',{redirect:'manual'}).then(r=>process.exit(r.status>=200&&r.status<400?0:1),()=>process.exit(1))"]
+CMD ["start-production.cjs"]
