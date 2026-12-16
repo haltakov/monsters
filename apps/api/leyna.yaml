@@ -1,0 +1,12 @@
+schema: 1
+project: monstersdna-api
+provider: gcp
+environments:
+  prod:
+    projectId: creafexlab-secrets
+    secret: monstersdna-api-prod
+required:
+  - DATABASE_URL
+  - BETTER_AUTH_SECRET
+  - GOOGLE_CLIENT_SECRET
+  - RESEND_API_KEY
