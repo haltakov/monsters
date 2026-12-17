@@ -1,4 +1,4 @@
-import { runtimeConfig } from "../config/runtime";
+import { runtimeConfig } from '../config/runtime';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';

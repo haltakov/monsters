@@ -1,4 +1,4 @@
-import { runtimeConfig } from "./runtime";
+import { runtimeConfig } from './runtime';
 /** Stable key of the single permanent public world. */
 export const PUBLIC_WORLD_SLUG = 'public';
 export const PUBLIC_WORLD_NAME = 'Monster Island';

@@ -1,4 +1,4 @@
-import { runtimeConfig } from "./config/runtime";
+import { runtimeConfig } from './config/runtime';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
