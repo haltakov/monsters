@@ -16,7 +16,7 @@ The island now has 10× the original playable land area, with extended rivers, s
 
 ## Start locally
 
-Prerequisites: Node 22+, pnpm 11+, and PostgreSQL.
+Prerequisites: Node 26.15.1, pnpm 11+, and PostgreSQL.
 
 ```bash
 createdb monsters
