@@ -1,4 +1,4 @@
-import { runtimeConfig } from "../config/runtime";
+import { runtimeConfig } from '../config/runtime';
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from 'pg';
 import { WORLD_LOCK_NAMESPACE } from '../config/app-config';

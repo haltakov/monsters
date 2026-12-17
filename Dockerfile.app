@@ -1,4 +1,4 @@
-FROM node:26.12.1-alpine AS builder
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -31,7 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends nginx gettext-b
 COPY --from=builder /analytics-id /analytics-id
 COPY deploy/nginx.conf.template /site.template
 RUN PLAUSIBLE_SCRIPT_ID="$(cat /analytics-id)" envsubst '$PLAUSIBLE_SCRIPT_ID' < /site.template > /site.conf
-FROM gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
 COPY --from=nginx /usr/sbin/nginx /usr/sbin/nginx
 COPY --from=nginx /runtime/lib/ /usr/lib/
 COPY --from=nginx /etc/nginx/mime.types /etc/nginx/mime.types

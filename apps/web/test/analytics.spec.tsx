@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Analytics, sanitizeAnalyticsEvent } from "@/components/analytics";
 
 const state = vi.hoisted(() => ({
+  analytics: "pa-test-site",
   pathname: "/game/",
   track: vi.fn(),
   provider: vi.fn(),
   onLoad: undefined as (() => void) | undefined,
 }));
 
+vi.mock("@/lib/net/hosted.json", () => ({ default: state }));
 vi.mock("next/navigation", () => ({ usePathname: () => state.pathname }));
 vi.mock("next-plausible", () => ({
   usePlausible: () => state.track,
@@ -25,7 +27,7 @@ vi.mock("next-plausible", () => ({
 
 beforeEach(() => {
   vi.stubEnv("NODE_ENV", "production");
-  vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID", "pa-test-site");
+  state.analytics = "pa-test-site";
   state.pathname = "/game/";
   state.track.mockClear();
   state.provider.mockClear();
@@ -40,7 +42,7 @@ describe("first-party analytics", () => {
     "pa-test.js",
     "https://plausible.io/js/pa-test.js",
   ])("does not load an unconfigured or invalid script (%s)", (id) => {
-    vi.stubEnv("NEXT_PUBLIC_PLAUSIBLE_SCRIPT_ID", id);
+    state.analytics = id;
     render(<Analytics />);
     expect(state.provider).not.toHaveBeenCalled();
   });
