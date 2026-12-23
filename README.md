@@ -11,7 +11,7 @@ The island now has 10× the original playable land area, with extended rivers, s
 - **Web:** statically exported Next.js, React Three Fiber / Three.js, TypeScript, Tailwind CSS
 - **API:** NestJS, Socket.IO, TypeScript, Prisma ORM
 - **Database:** PostgreSQL
-- **Simulation:** shared deterministic `@monsters/game-core` package, fixed at 10 Hz
+- **Simulation:** shared deterministic `@monsters/game-core` package, fixed at 10 Hz; the world pauses 30 seconds after the last player disconnects
 - **Monorepo:** pnpm workspaces
 
 ## Start locally

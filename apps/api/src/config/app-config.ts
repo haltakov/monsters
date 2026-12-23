@@ -7,6 +7,13 @@ export const PUBLIC_WORLD_SEED = 0x4d4f4e53;
 /** How often the runner writes a routine recovery checkpoint. */
 export const CHECKPOINT_INTERVAL_MS = 15_000;
 
+/**
+ * How long the world keeps running with nobody connected before it pauses.
+ * Longer than the control grace period, so a page refresh does not pause it and
+ * a departed player's monster is back under AI control before time stops.
+ */
+export const EMPTY_WORLD_PAUSE_MS = 30_000;
+
 /** Bounded backoff while another process still owns the world. */
 export const LOCK_RETRY_MIN_MS = 2_000;
 export const LOCK_RETRY_MAX_MS = 30_000;
