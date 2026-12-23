@@ -27,6 +27,7 @@ import {
 } from '@monsters/game-core';
 import {
   CHECKPOINT_INTERVAL_MS,
+  EMPTY_WORLD_PAUSE_MS,
   isWorldRunnerDisabled,
   LOCK_RETRY_MAX_MS,
   LOCK_RETRY_MIN_MS,
@@ -44,6 +45,8 @@ export type RunnerMode =
 export type RunnerStatus = {
   mode: RunnerMode;
   ownsWorld: boolean;
+  /** True while time stands still because nobody is connected. */
+  paused: boolean;
   worldId: string | null;
   worldSlug: string;
   tick: number;
@@ -90,6 +93,10 @@ export class WorldRunnerService implements OnModuleInit, OnApplicationShutdown {
   private lastTickDurationMs = 0;
   private publishers = new Set<WorldPublish>();
   private connectionCount = 0;
+  private emptySince = Date.now();
+  private paused = false;
+  /** Tests shorten this. */
+  pauseAfterMs = EMPTY_WORLD_PAUSE_MS;
   private mode: RunnerMode = 'starting';
   private stopping = false;
   private resetRetryAt = 0;
@@ -125,6 +132,7 @@ export class WorldRunnerService implements OnModuleInit, OnApplicationShutdown {
   }
 
   setConnectionCount(count: number) {
+    if (count === 0 && this.connectionCount > 0) this.emptySince = Date.now();
     this.connectionCount = count;
   }
 
@@ -147,6 +155,7 @@ export class WorldRunnerService implements OnModuleInit, OnApplicationShutdown {
     return {
       mode: this.mode,
       ownsWorld: this.lock.isOwned && this.mode === 'running',
+      paused: this.paused,
       worldId: this.world?.id ?? null,
       worldSlug: this.world?.slug ?? PUBLIC_WORLD_SLUG,
       tick: this.state?.tick ?? 0,
@@ -533,6 +542,10 @@ export class WorldRunnerService implements OnModuleInit, OnApplicationShutdown {
     const elapsedSeconds = Number(startedAt - this.lastRealTime) / 1e9;
     this.lastRealTime = startedAt;
 
+    this.updatePaused();
+    // Queued edits still get a tick, so REST changes apply to an empty world.
+    if (this.paused && this.commands.length === 0) return;
+
     const ticks = accumulate(
       this.accumulator,
       elapsedSeconds,
@@ -576,6 +589,19 @@ export class WorldRunnerService implements OnModuleInit, OnApplicationShutdown {
     ) {
       void this.writeCheckpoint();
     }
+  }
+
+  /** The world only moves while someone is there to see it. */
+  private updatePaused() {
+    const paused =
+      this.connectionCount === 0 &&
+      Date.now() - this.emptySince >= this.pauseAfterMs;
+    if (paused === this.paused) return;
+    this.paused = paused;
+    this.logger.log(
+      paused ? 'Nobody is connected; pausing the world' : 'Resuming the world',
+    );
+    if (paused) void this.writeCheckpoint();
   }
 
   private publish(events: SimEvent[], state: WorldSimState) {
